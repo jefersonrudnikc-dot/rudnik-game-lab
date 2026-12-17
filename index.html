@@ -185,6 +185,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 @media (prefers-reduced-motion:reduce){ .game,.cover img,.toast{transition:none} .game:hover,.game:hover .cover img{transform:none} }
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18601237287"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18601237287');
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -514,9 +522,5 @@ window.addEventListener('hashchange', () => { if (location.hash === '#vip') open
 window.addEventListener('pageshow', refresh);
 refresh();
 </script>
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

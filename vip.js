@@ -9,6 +9,7 @@
   'use strict';
   var API = '/api';
   var GAMES = {
+    'serraria-express': 'Serraria Express',
     'atacarejo':       'Atacarejo Bom Preço',
     'ponte-zumbi':     'Ponte Zumbi',
     'muralha-de-ouro': 'Muralha de Ouro'
@@ -175,8 +176,21 @@
       '<p class="rglv-hint">' + (restore ? 'Vamos procurar o que você já comprou e ativar aqui.' : (item ? 'O Mercado Pago pede um e-mail para gerar o Pix.' : 'Ele serve para recuperar o VIP se você trocar de aparelho ou de navegador.')) + '</p>' +
       '<p class="rglv-err" id="rglvErr" role="status"></p>' +
       '<button class="rglv-go" id="rglvGo" type="button">' + (restore ? 'Restaurar VIP' : 'Gerar Pix · ' + priceOf()) + '</button>' +
+      (restore || item ? '' : '<button class="rglv-go" id="rglvCard" type="button" style="background:#fff">Pagar com cartão · ' + priceOf() + '</button>') +
       '<button class="rglv-lk" id="rglvBack" type="button">' + (item ? 'Cancelar' : 'Voltar') + '</button>';
     var inp = $('rglvE'); inp.value = read('rgl_vip_email') || '';
+    var cb = $('rglvCard');
+    if (cb) cb.onclick = function(){
+      var email = inp.value.trim().toLowerCase();
+      if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(email)){ $('rglvErr').textContent = 'Confira o e-mail digitado.'; inp.focus(); return; }
+      cb.disabled = true; cb.textContent = 'Abrindo pagamento…'; $('rglvErr').textContent = '';
+      api('/card-create', { method: 'POST', body: JSON.stringify({ email: email, product: ctx.product }) }).then(function(d){
+        write('rgl_vip_email', email);
+        if (d.status === 'owned'){ $('rglvErr').textContent = 'Esse e-mail já tem VIP. Use "Restaurar VIP".'; cb.disabled = false; cb.textContent = 'Pagar com cartão'; return; }
+        write('rgl_return', location.pathname);
+        location.href = d.url;
+      }).catch(function(e){ $('rglvErr').textContent = e.message; cb.disabled = false; cb.textContent = 'Pagar com cartão'; });
+    };
     inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') $('rglvGo').click(); });
     $('rglvBack').onclick = item ? function(){ close(false); } : stepChoose;
     $('rglvGo').onclick = function(){

@@ -1,7 +1,6 @@
-// POST /api/vip-restore  { email, code, exp, sig }  → confere o código do e-mail e devolve o que já foi pago
+// POST /api/vip-restore { email, code, exp, sig } → confere o código do e-mail e devolve o que já foi pago
 const crypto = require('crypto');
-const { normEmail, okEmail, sign, ownedProducts, fail } = require('./_lib');
-const { codeSig } = require('./vip-code');
+const { normEmail, okEmail, sign, ownedProducts, codeSig, hit, fail } = require('./_lib');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -11,7 +10,11 @@ module.exports = async (req, res) => {
   const b = req.body || {};
   const email = normEmail(b.email), code = String(b.code || '').replace(/\D/g, ''), exp = Number(b.exp), sig = String(b.sig || '');
   if (!okEmail(email)) return res.status(400).json({ error: 'Confira o e-mail digitado.' });
-  await sleep(700); // freia tentativas em sequência
+  // máximo 15 tentativas por e-mail a cada 10 min: sem isso dá para adivinhar o código
+  if (!hit('restore:' + email, 15, 10 * 60000)) {
+    return res.status(429).json({ error: 'Muitas tentativas. Espere 10 minutos e tente de novo.' });
+  }
+  await sleep(700);
   if (!/^\d{6}$/.test(code) || !exp || !sig) return res.status(400).json({ error: 'Digite o código de 6 dígitos.' });
   if (Date.now() > exp) return res.status(400).json({ error: 'O código expirou. Peça um novo.', expired: true });
   const good = Buffer.from(codeSig(email, code, exp)), got = Buffer.from(sig);

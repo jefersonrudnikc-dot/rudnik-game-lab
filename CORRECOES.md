@@ -93,3 +93,6 @@ Limitador é por instância da função; para garantia, usar Upstash/Vercel KV.
 
 ## Textos de pagamento
 - Textos que diziam "apenas Pix" passam a dizer "Pix ou cartão" (VIP, PRO, itens e lojas) em Ponte, Serraria, Muralha, Atacarejo, Fog Lab e vip.js.
+
+## Atacarejo: three.js bloqueado pela CSP
+- O Atacarejo carrega o three.js do cdnjs, e a Content-Security-Policy não permitia esse domínio. Liberado cdnjs.cloudflare.com em script-src (vercel.json).

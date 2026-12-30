@@ -8,15 +8,21 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método não permitido' });
   const email = normEmail(req.body && req.body.email);
-  // Cartão vende só VIP (total ou de um jogo). Reforços continuam só no Pix.
   const product = String((req.body && req.body.product) || 'all');
+  // Páginas de jogo que recebem o retorno de compra de itens (aceleradores)
+  const BACK_OK = ['/ponte-zumbi/', '/serraria-express/', '/muralha-de-ouro/', '/atacarejo/'];
   if (!okEmail(email)) return res.status(400).json({ error: 'Confira o e-mail digitado.' });
-  if (!PRODUCTS[product] || PRODUCTS[product].kind !== 'vip') return res.status(400).json({ error: 'No cartão, só o VIP está disponível.' });
+  if (!PRODUCTS[product]) return res.status(400).json({ error: 'Produto inválido.' });
+  const isItem = PRODUCTS[product].kind === 'item';
+  const back = String((req.body && req.body.back) || '');
+  // VIP volta sempre ao hub; item volta para a página do jogo que comprou
+  const backUrl = isItem ? (BACK_OK.includes(back) ? BASE + back : null) : BASE + '/#vip';
+  if (!backUrl) return res.status(400).json({ error: 'Retorno de pagamento inválido.' });
   if (!hit('card-create:' + email, 5, 10 * 60000) || !hit('card-ip:' + clientIp(req), 20, 10 * 60000)) {
     return res.status(429).json({ error: 'Muitas tentativas. Espere alguns minutos e tente de novo.' });
   }
   try {
-    if (await owns(email, 'all') || (product !== 'all' && await owns(email, product))) return res.json({ status: 'owned', product });
+    if (!isItem && (await owns(email, 'all') || (product !== 'all' && await owns(email, product)))) return res.json({ status: 'owned', product });
     const pref = await mp('/checkout/preferences', {
       method: 'POST',
       body: {
@@ -24,7 +30,7 @@ module.exports = async (req, res) => {
         payer: { email },
         external_reference: ref(product, email),
         // O Mercado Pago volta para cá com payment_id; o hub confere o pagamento sozinho
-        back_urls: { success: BASE + '/#vip', failure: BASE + '/#vip', pending: BASE + '/#vip' },
+        back_urls: { success: backUrl, failure: backUrl, pending: backUrl },
         auto_return: 'approved',
         // só cartão, à vista (sem Pix, boleto ou lotérica)
         payment_methods: {

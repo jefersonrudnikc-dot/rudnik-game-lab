@@ -66,3 +66,30 @@ Limitador é por instância da função; para garantia, usar Upstash/Vercel KV.
 - Desktop (≥900px): área do jogo com largura de até 1180px, para ocupar mais a tela.
 - Cenários que trocam a cada 5 níveis: campo (1-5), deserto (6-10), neve (11-15), noite (16-20). O chão é redesenhado ao mudar de bloco.
 - Clima sorteado a cada partida: limpo, chuva, névoa ou calor forte (apenas visual).
+
+## Segurança e LGPD
+- vercel.json: Content-Security-Policy, X-Frame-Options (DENY), X-Content-Type-Options (nosniff), Referrer-Policy, Permissions-Policy e HSTS.
+- Google Consent Mode v2: analytics e anúncios começam negados; o cookies.js libera após "Aceitar".
+- cookies.js: aviso com "Aceitar" e "Só essenciais" nas páginas que usam o Google.
+- privacidade.html: política de privacidade, com links no rodapé do hub e do Fog Lab.
+- Pendente: nenhum campo obrigatório. Ao ter CNPJ, atualizar o responsável na política.
+- privacidade.html: responsável preenchido como Jeferson Rudnik (pessoa física) e contato rudniklabs@gmail.com. Sem CNPJ por enquanto.
+- Imagens de compartilhamento (og:image) adicionadas em Ponte Zumbi, Serraria Express e Fog Lab, que não tinham as meta tags.
+- Botão "Pagar com cartão" na Ponte Zumbi e na Serraria: fundo branco e texto escuro, para aparecer sobre a tela de VIP.
+
+## Aceleradores com cartão (Ponte Zumbi e Serraria Express)
+- api/card-create.js: aceita itens (aceleradores e pacotes). Itens voltam para a página do jogo; VIP continua voltando ao hub.
+- Ponte e Serraria: botão "Pagar com cartão" na compra de aceleradores. Ao voltar do Mercado Pago, o jogo confere o pagamento e libera o item uma vez só.
+
+## Cartão em Muralha de Ouro e Atacarejo
+- vip.js: botão "Pagar com cartão" também nas compras de itens (pacotes de moedas e de caixa).
+- vip.js: ao voltar do Mercado Pago com payment_id, entrega o item uma vez só.
+- api/card-create.js: aceita o retorno para /atacarejo/ e /muralha-de-ouro/.
+
+## Serraria: névoa e calor
+- Névoa: bancos de névoa com bordas suaves que se movem devagar, no lugar do véu branco liso.
+- Calor: brilho do sol no alto, ondas de ar quente subindo e leve calor no chão, no lugar do filtro laranja liso.
+- Neve: flocos brancos, redondos e lentos, que balançam de lado. Diferente da chuva (rápida e em diagonal). Entra no sorteio do clima.
+
+## Textos de pagamento
+- Textos que diziam "apenas Pix" passam a dizer "Pix ou cartão" (VIP, PRO, itens e lojas) em Ponte, Serraria, Muralha, Atacarejo, Fog Lab e vip.js.

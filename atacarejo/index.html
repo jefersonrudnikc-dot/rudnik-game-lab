@@ -131,6 +131,9 @@ th{color:var(--muted);font-weight:600;font-size:13px}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  var ck=null; try{ck=localStorage.getItem('rgl_cookies');}catch(e){}
+  var cg=ck==='all'?'granted':'denied';
+  gtag('consent','default',{analytics_storage:cg,ad_storage:cg,ad_user_data:cg,ad_personalization:cg,wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'AW-18601237287');
 </script>
@@ -440,7 +443,7 @@ if (window.RGL) RGL.register({
   'at-cash': () => { M.iap += 2.90; money += Math.round(300 * CM); save(); toast('Pacote de caixa recebido! 💵'); }
 });
 function shopHTML(){
-  return `<h2>Loja</h2><p>Pagamento por Pix, pelo Mercado Pago.</p>` +
+  return `<h2>Loja</h2><p>Pagamento por Pix ou cartão, pelo Mercado Pago.</p>` +
     SHOP.map(s => {
       const owned = s.id === 'vip' && vip;
       return `<div class="row"><div><b>${s.title}</b><span>${s.desc}</span></div>
@@ -1295,5 +1298,6 @@ renderer.setAnimationLoop(now => {
 });
 })();
 </script>
+<script src="/cookies.js" defer></script>
 </body>
 </html>

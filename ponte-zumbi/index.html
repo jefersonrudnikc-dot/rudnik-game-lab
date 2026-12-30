@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ponte Zumbi - RUDNIK | Game Lab</title>
+<meta name="description" content="Ponte Zumbi: resolva as contas e segure a ponte contra os zumbis.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RUDNIK | Game Lab">
+<meta property="og:title" content="Ponte Zumbi - RUDNIK | Game Lab">
+<meta property="og:description" content="Ponte Zumbi: resolva as contas e segure a ponte contra os zumbis.">
+<meta property="og:url" content="https://rudnik-game-lab.vercel.app/ponte-zumbi/">
+<meta property="og:image" content="https://rudnik-game-lab.vercel.app/og/ponte-zumbi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ponte Zumbi - RUDNIK | Game Lab">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ponte Zumbi - RUDNIK | Game Lab">
+<meta name="twitter:description" content="Ponte Zumbi: resolva as contas e segure a ponte contra os zumbis.">
+<meta name="twitter:image" content="https://rudnik-game-lab.vercel.app/og/ponte-zumbi.jpg">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Baloo+2:wght@800&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
@@ -140,6 +155,9 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  var ck=null; try{ck=localStorage.getItem('rgl_cookies');}catch(e){}
+  var cg=ck==='all'?'granted':'denied';
+  gtag('consent','default',{analytics_storage:cg,ad_storage:cg,ad_user_data:cg,ad_personalization:cg,wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'AW-18601237287');
 </script>
@@ -189,7 +207,7 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
       <p class="sub">Turbine sua corrida e bata seu recorde.</p>
       <div id="shopList"></div>
       <button id="shopClose" style="margin-top:14px">Voltar</button>
-      <p class="note">Todas as compras são por Pix. O VIP pode ser recuperado pelo e-mail em outro aparelho; os reforços ficam salvos só neste aparelho.</p>
+      <p class="note">Todas as compras são por Pix ou cartão. O VIP pode ser recuperado pelo e-mail em outro aparelho; os reforços ficam salvos só neste aparelho.</p>
     </div>
   </div>
 
@@ -230,7 +248,7 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
       </ul>
       <button id="vipBuy">Ver opções VIP</button>
       <button class="ghost" id="vipEnd">Encerrar corrida</button>
-      <p class="note">Pagamento único por Pix: VIP total R$ 9,90 ou só este jogo R$ 4,90.</p>
+      <p class="note">Pagamento único por Pix ou cartão: VIP total R$ 9,90 ou só este jogo R$ 4,90.</p>
     </div>
   </div>
 
@@ -238,7 +256,7 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
     <div class="card vs" role="dialog" aria-labelledby="vsTitle">
       <div class="vsHead">
         <h2 id="vsTitle">👑 Seja VIP</h2>
-        <p>Escolha como liberar. Pagamento único por Pix.</p>
+        <p>Escolha como liberar. Pagamento único por Pix ou cartão.</p>
         <button class="vsX" id="vsX" aria-label="Fechar">✕</button>
       </div>
       <div class="vsBody">
@@ -258,7 +276,7 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
           <input class="inp" id="vsEmailIn" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com">
           <p class="note" id="vsEmailHint" style="margin:6px 0 14px"></p>
           <button id="vsEmailGo">Gerar Pix</button>
-          <button id="vsCardGo" class="ghost" hidden>Pagar com cartão</button>
+          <button id="vsCardGo" class="ghost" hidden style="background:#fff;color:#0d2f4a;border:2px solid #0d2f4a">Pagar com cartão</button>
           <button class="lnk" id="vsBack">Voltar</button>
         </div>
         <div id="vsCode" hidden>
@@ -290,6 +308,7 @@ textarea.inp{font-size:14px;resize:none;word-break:break-all}
         <input class="inp" id="pixEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com">
         <p class="note" style="margin:6px 0 14px">Serve para recuperar suas compras se trocar de aparelho.</p>
         <button id="pixGo">Gerar Pix</button>
+        <button id="pixCardGo" class="ghost" hidden style="background:#fff;color:#0d2f4a;border:2px solid #0d2f4a">Pagar com cartão</button>
       </div>
       <div id="pixStepQr" hidden>
         <img id="pixImg" alt="QR Code do Pix" hidden>
@@ -993,6 +1012,7 @@ function pixOpen(item, fromId){
   pix.item = item; pix.from = fromId;
   if(fromId) $(fromId).classList.add('hidden');
   $('pixWhat').textContent = item.name + ' · ' + item.price;
+  $('pixCardGo').hidden = false; $('pixCardGo').textContent = 'Pagar com cartão · ' + item.price;
   $('pixEmail').value = lsGet('rgl_vip_email') || $('pixEmail').value;
   pixErr(''); pixStep(false);
   $('pixOv').classList.remove('hidden');
@@ -1018,6 +1038,27 @@ $('pixGo').addEventListener('click', async () => {
   } catch(e){ pixErr(e.message); }
   finally { btn.disabled = false; btn.textContent = 'Gerar Pix'; }
 });
+$('pixCardGo').addEventListener('click', async () => {
+  const email = $('pixEmail').value.trim().toLowerCase();
+  if(!/^[^\\s@<>"']+@[^\\s@<>"']+\\.[^\\s@<>"']{2,}$/.test(email)){ pixErr('Confira o e-mail digitado.'); $('pixEmail').focus(); return; }
+  const btn = $('pixCardGo'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Abrindo pagamento…'; pixErr('');
+  try {
+    const d = await api('/card-create', { method: 'POST', body: JSON.stringify({ email, product: pix.item.product, back: location.pathname }) });
+    lsSet('rgl_vip_email', email);
+    location.href = d.url;
+  } catch(e){ pixErr(e.message); }
+  finally { btn.disabled = false; btn.textContent = label; }
+});
+/* Volta do cartão: confere o item comprado e libera uma vez só */
+(function cardItemReturn(){
+  const pid = new URLSearchParams(location.search).get('payment_id');
+  if(!pid) return;
+  history.replaceState(null, '', location.pathname);
+  api('/pix-status?id=' + encodeURIComponent(pid)).then(d => {
+    const it = SHOP.find(i => i.product === d.product);
+    if(d.status === 'approved' && it && !it.vip){ pix.item = it; pix.id = pid; pixGrant(pid, d); }
+  }).catch(() => {});
+})();
 function pixStart(d){
   pixStop();
   pix.id = d.id; pix.exp = d.expiresAt || (Date.now() + 30*60000);
@@ -1355,5 +1396,6 @@ idle();
 addEventListener('resize', idle);
 })();
 </script>
+<script src="/cookies.js" defer></script>
 </body>
 </html>

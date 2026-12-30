@@ -216,6 +216,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  var ck=null; try{ck=localStorage.getItem('rgl_cookies');}catch(e){}
+  var cg=ck==='all'?'granted':'denied';
+  gtag('consent','default',{analytics_storage:cg,ad_storage:cg,ad_user_data:cg,ad_personalization:cg,wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'AW-18601237287');
 </script>
@@ -279,7 +282,7 @@ window.addEventListener('error', function(e){
     <span id="helpBtn"></span>
   </section>
 
-  <footer>©2026 RUDNIK | Game Lab</footer>
+  <footer>©2026 RUDNIK | Game Lab · <a href="/privacidade.html">Privacidade</a></footer>
 </main>
 
 <div class="ov" id="vipOv" hidden role="dialog" aria-modal="true" aria-labelledby="vipTitle">
@@ -675,5 +678,6 @@ refresh();
 handleCardReturn();
 try { bgRandom(); } catch (e) { console.warn('fundo:', e); }
 </script>
+<script src="/cookies.js" defer></script>
 </body>
 </html>

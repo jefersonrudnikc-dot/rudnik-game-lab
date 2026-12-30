@@ -137,6 +137,9 @@ canvas{display:block;width:100%;height:100%}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  var ck=null; try{ck=localStorage.getItem('rgl_cookies');}catch(e){}
+  var cg=ck==='all'?'granted':'denied';
+  gtag('consent','default',{analytics_storage:cg,ad_storage:cg,ad_user_data:cg,ad_personalization:cg,wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'AW-18601237287');
 </script>
@@ -209,7 +212,7 @@ canvas{display:block;width:100%;height:100%}
       <div class="sec">Ofertas</div>
       <div class="items" id="shopPaid"></div>
       <div id="shopMsg" aria-live="polite"></div>
-      <div class="best" style="text-align:center">Pagamento por Pix, pelo Mercado Pago.</div>
+      <div class="best" style="text-align:center">Pagamento por Pix ou cartão, pelo Mercado Pago.</div>
     </div>
   </div>
 
@@ -1005,5 +1008,6 @@ newGame();showBest();
 requestAnimationFrame(t=>{last=t;loop(t);});
 })();
 </script>
+<script src="/cookies.js" defer></script>
 </body>
 </html>

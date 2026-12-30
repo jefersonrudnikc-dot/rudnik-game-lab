@@ -150,7 +150,7 @@
 
   function stepChoose(){
     var name = esc(GAMES[ctx.slug] || 'este jogo');
-    header('👑 Seja VIP', 'Escolha como liberar. Pagamento único por Pix.');
+    header('👑 Seja VIP', 'Escolha como liberar. Pagamento único por Pix ou cartão.');
     $('rglvB').innerHTML =
       '<button class="rglv-o best" id="rglvAll" type="button"><span class="rglv-tag">Mais vantajoso</span><b>VIP total</b><i>' + PRICE_ALL + '</i><small>Todos os jogos do Game Lab, inclusive os próximos</small></button>' +
       '<button class="rglv-o" id="rglvOne" type="button"><b>Só ' + name + '</b><i>' + PRICE_GAME + '</i><small>VIP apenas neste jogo</small></button>' +
@@ -169,14 +169,14 @@
 
   function stepEmail(mode){
     var restore = mode === 'restore', item = !!ITEMS[ctx.product];
-    header(restore ? 'Restaurar VIP' : label(), restore ? 'Use o e-mail da compra.' : (item ? 'Pagamento por Pix.' : 'Pagamento único por Pix.'));
+    header(restore ? 'Restaurar VIP' : label(), restore ? 'Use o e-mail da compra.' : (item ? 'Pagamento por Pix ou cartão.' : 'Pagamento único por Pix ou cartão.'));
     $('rglvB').innerHTML =
       '<label class="rglv-l" for="rglvE">' + (restore ? 'E-mail usado na compra' : 'Seu e-mail') + '</label>' +
       '<input class="rglv-in" id="rglvE" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="voce@email.com">' +
       '<p class="rglv-hint">' + (restore ? 'Vamos procurar o que você já comprou e ativar aqui.' : (item ? 'O Mercado Pago pede um e-mail para gerar o Pix.' : 'Ele serve para recuperar o VIP se você trocar de aparelho ou de navegador.')) + '</p>' +
       '<p class="rglv-err" id="rglvErr" role="status"></p>' +
       '<button class="rglv-go" id="rglvGo" type="button">' + (restore ? 'Restaurar VIP' : 'Gerar Pix · ' + priceOf()) + '</button>' +
-      (restore || item ? '' : '<button class="rglv-go" id="rglvCard" type="button" style="background:#fff">Pagar com cartão · ' + priceOf() + '</button>') +
+      (restore ? '' : '<button class="rglv-go" id="rglvCard" type="button" style="background:#fff;color:#0d2f4a;border:2px solid #0d2f4a">Pagar com cartão · ' + priceOf() + '</button>') +
       '<button class="rglv-lk" id="rglvBack" type="button">' + (item ? 'Cancelar' : 'Voltar') + '</button>';
     var inp = $('rglvE'); inp.value = read('rgl_vip_email') || '';
     var cb = $('rglvCard');
@@ -184,10 +184,10 @@
       var email = inp.value.trim().toLowerCase();
       if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(email)){ $('rglvErr').textContent = 'Confira o e-mail digitado.'; inp.focus(); return; }
       cb.disabled = true; cb.textContent = 'Abrindo pagamento…'; $('rglvErr').textContent = '';
-      api('/card-create', { method: 'POST', body: JSON.stringify({ email: email, product: ctx.product }) }).then(function(d){
+      api('/card-create', { method: 'POST', body: JSON.stringify({ email: email, product: ctx.product, back: location.pathname }) }).then(function(d){
         write('rgl_vip_email', email);
         if (d.status === 'owned'){ $('rglvErr').textContent = 'Esse e-mail já tem VIP. Use "Restaurar VIP".'; cb.disabled = false; cb.textContent = 'Pagar com cartão'; return; }
-        write('rgl_return', location.pathname);
+        if (!item) write('rgl_return', location.pathname);
         location.href = d.url;
       }).catch(function(e){ $('rglvErr').textContent = e.message; cb.disabled = false; cb.textContent = 'Pagar com cartão'; });
     };
@@ -316,6 +316,17 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(resume, 800); });
   else setTimeout(resume, 800);
+
+  // Volta do cartão para um item: confere o pagamento pelo payment_id da URL
+  function cardReturn(){
+    var pid = new URLSearchParams(location.search).get('payment_id');
+    if (!pid) return;
+    try { history.replaceState(null, '', location.pathname); } catch(e){}
+    api('/pix-status?id=' + encodeURIComponent(pid)).then(function(d){
+      if (d.status === 'approved' && ITEMS[d.product] && deliver(d)) notify('Compra confirmada: ' + ITEMS[d.product].name);
+    }).catch(function(){});
+  }
+  setTimeout(cardReturn, 900);
 
   window.RGL = { owns: owns, buy: buy, pay: pay, register: register, games: GAMES, items: ITEMS };
 })();
